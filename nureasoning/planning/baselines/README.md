@@ -10,12 +10,20 @@ The returned trajectory is sampled at 0.1 s from t=0 (inclusive) to the 5 s plan
 
 | Baseline | Module | Status |
 | --- | --- | --- |
-| nuVLA (this devkit) | `nureasoning.nuvla.trajectory_provider` | Implemented (train with `python -m nureasoning.nuvla.train`) |
+| nuVLA (this devkit) | `nureasoning.nuvla.trajectory_provider` | [nuVLA-2B](https://huggingface.co/nureasoning/nuVLA-2B) and [nuVLA-2B-QA](https://huggingface.co/nureasoning/nuVLA-2B-QA), or train with `python -m nureasoning.nuvla.train` |
 | Constant velocity | `nureasoning.planning.baselines.constant_velocity` | Implemented (sanity-check lower bound) |
 | UniAD | `nureasoning.planning.baselines.uniad` | Placeholder |
 | DiffusionDrive | `nureasoning.planning.baselines.diffusion_drive` | Implemented |
 
 ## Using a baseline
+
+For nuVLA, pass `--mode vla` with a [pretrained checkpoint](../../../docs/nuvla.md#pretrained-checkpoints) or a local `final/` directory. Both Hub models require access via `hf auth login`.
+
+```bash
+python -m nureasoning.planning.benchmark \
+  --data_root ./dataset/data/validation --mode vla \
+  --checkpoint_dir nureasoning/nuVLA-2B
+```
 
 Evaluate on the validation split (ground truth available) by passing the registered name as `--mode`:
 

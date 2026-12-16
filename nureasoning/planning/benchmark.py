@@ -40,6 +40,7 @@ from nureasoning.common.schema import (
     nuReasoningStaticMap,
 )
 from nureasoning.visualization.plotting import visualize_clip_result, visualize_summary
+from nureasoning.nuvla.checkpoints import CHECKPOINT_HELP, resolve_vla_checkpoint
 from nureasoning.nuvla.trajectory_provider import (
     VLATrajectoryProvider,
     add_planning_prompt_arguments,
@@ -1337,8 +1338,7 @@ def main() -> None:
                              "nureasoning.planning.baselines")
 
     # VLA model arguments (used when --mode=vla)
-    parser.add_argument("--checkpoint_dir", type=str, default=None,
-                        help="Path to VLA checkpoint directory (e.g. nureasoning_vla_workspace/epoch_3)")
+    parser.add_argument("--checkpoint_dir", type=str, default=None, help=CHECKPOINT_HELP)
     parser.add_argument("--num_inference_steps", type=int, default=5,
                         help="Number of ODE integration steps for flow-matching sampling")
     parser.add_argument("--device", type=str, default="cuda",
@@ -1361,6 +1361,8 @@ def main() -> None:
     parser.add_argument("--w_human", type=float, default=0.5)
 
     args = parser.parse_args()
+    if args.mode == "vla" and args.checkpoint_dir:
+        args.checkpoint_dir = resolve_vla_checkpoint(args.checkpoint_dir)
     if args.output_dir is None:
         if args.checkpoint_dir:
             workspace = os.path.dirname(os.path.normpath(args.checkpoint_dir))

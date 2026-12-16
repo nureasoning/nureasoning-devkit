@@ -40,6 +40,7 @@ from nureasoning.visualization.plotting import (
     _viz_draw_objects,
     _viz_draw_static_map,
 )
+from nureasoning.nuvla.checkpoints import CHECKPOINT_HELP, resolve_vla_checkpoint
 from nureasoning.nuvla.trajectory_provider import (
     VLATrajectoryProvider,
     add_planning_prompt_arguments,
@@ -987,7 +988,7 @@ def _load_report(path: str) -> Dict[str, Any]:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(description="Run VLA inference and save per-clip visualization artifacts.")
     parser.add_argument("--data-root", type=str, default="", help="Root containing clip directories.")
-    parser.add_argument("--checkpoint-dir", type=str, default="", help="VLA checkpoint directory.")
+    parser.add_argument("--checkpoint-dir", type=str, default="", help=CHECKPOINT_HELP)
     parser.add_argument("--output-dir", type=str, default="nureasoning_test_visualizer_output")
     parser.add_argument("--max-clips", type=int, default=300, help="Number of clips to visualize; 0 means all.")
     parser.add_argument("--num-inference-steps", type=int, default=5)
@@ -1024,7 +1025,7 @@ def main() -> None:
         data_root = args.data_root or os.path.dirname(os.path.normpath(args.clip_path))
         visualize_vla_model_on_clips(
             data_root=data_root,
-            checkpoint_dir=args.checkpoint_dir,
+            checkpoint_dir=resolve_vla_checkpoint(args.checkpoint_dir),
             output_dir=args.output_dir,
             max_clips=0 if clip_paths else args.max_clips,
             num_inference_steps=args.num_inference_steps,

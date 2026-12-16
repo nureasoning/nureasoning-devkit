@@ -2,6 +2,46 @@
 
 nuVLA is the reference vision-language-action (VLA) model of this devkit. Code lives under `nureasoning.nuvla`.
 
+## Pretrained checkpoints
+
+Choose a checkpoint by the language task. Both models predict ten ego-frame waypoints over five seconds.
+
+- [nureasoning/nuVLA-2B](https://huggingface.co/nureasoning/nuVLA-2B) uses structured spatial, driving, and counterfactual supervision. `--planning_prompt auto` selects the structured prompt.
+- [nureasoning/nuVLA-2B-QA](https://huggingface.co/nureasoning/nuVLA-2B-QA) uses generated visual questions and answers. `auto` selects the scene-only prompt for planning. Use the [challenge workflow](submission.md) to answer questions, not `evaluate --mode reasoning`, which requests structured text.
+
+Both repositories are private. Run `hf auth login` with an account that has access. After [installing the devkit](installation.md) and [downloading validation clips](dataset_setup.md), run:
+
+```bash
+# Generate structured reasoning on five examples.
+python -m nureasoning.nuvla.evaluate \
+  --checkpoint_dir nureasoning/nuVLA-2B \
+  --test_data_root ./dataset/data/validation \
+  --mode reasoning --num_reasoning_samples 5
+
+# Try the QA checkpoint on one planning example.
+python -m nureasoning.planning.benchmark \
+  --checkpoint_dir nureasoning/nuVLA-2B-QA \
+  --data_root ./dataset/data/validation --max_clips 1
+```
+
+Evaluation and benchmarking accept either ID via `--checkpoint_dir`; visualization and challenge submission use `--checkpoint-dir`. Only these two IDs trigger a checkpoint download. Local `epoch_*` and `final/` paths still work. The devkit [pins each release](../nureasoning/nuvla/checkpoints.py) and saves it under `./models/nureasoning/<model>/` (override the `./models` root with `NUREASONING_MODELS_DIR`). Evaluation and benchmark reports go to that model's directory unless you set `--output_dir`.
+
+### Offline use
+
+Each release contains a LoRA adapter and action expert, **not** the Qwen backbone or optimizer state. Before going offline, download the backbone and the desired checkpoint, for example:
+
+```bash
+hf download Qwen/Qwen3-VL-2B-Instruct --revision 89644892e4d85e24eaac8bacfd4f463576704203 \
+  --local-dir ./models/Qwen3-VL-2B-Instruct
+hf download nureasoning/nuVLA-2B --local-dir ./models/nureasoning/nuVLA-2B
+
+HF_HUB_OFFLINE=1 python -m nureasoning.planning.benchmark \
+  --checkpoint_dir ./models/nureasoning/nuVLA-2B/final \
+  --data_root ./dataset/data/validation --max_clips 1
+```
+
+Keep `training_config.json` beside the `final/` directory. Pass `final/` itself to the CLI, not the repository root or `vlm_adapter/`.
+
 ## Architecture
 
 ```
@@ -212,7 +252,7 @@ python -m nureasoning.nuvla.evaluate \
 
 | Flag | Default | Meaning |
 | --- | --- | --- |
-| `--checkpoint_dir` | required | An `epoch_*` or `final` directory |
+| `--checkpoint_dir` | required | An `epoch_*` or `final` directory, or a [nuVLA Hub ID](#pretrained-checkpoints) |
 | `--test_data_root` | from `training_config.json` | Validation clips |
 | `--output_dir` | workspace folder (parent of `--checkpoint_dir`) | Metrics, logs, optional figures |
 | `--mode` | `both` | `reasoning`, `planning`, or `both` |
@@ -272,7 +312,7 @@ Weights are overridable (`--w_progress`, `--w_comfort`, `--w_human`). Leaving th
 | --- | --- | --- |
 | `--data_root` | `./dataset/data/validation` | Clip tree with map, annotations, and future ego |
 | `--mode` | `vla` | `vla` (checkpoint), `gt` (oracle trajectory), or a baseline name (`constant_velocity`, `uniad`, `diffusion_drive`) |
-| `--checkpoint_dir` | required for `vla` | An `epoch_*` or `final` directory |
+| `--checkpoint_dir` | required for `vla` | An `epoch_*` or `final` directory, or a [nuVLA Hub ID](#pretrained-checkpoints) |
 | `--num_inference_steps` | `5` | Flow-matching Euler steps |
 | `--key_frame_index` | `100` | Planning frame (clamped on shorter clips) |
 | `--max_clips` | `0` | Cap; `0` = all clips |

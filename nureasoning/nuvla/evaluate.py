@@ -40,6 +40,7 @@ import numpy as np
 import torch
 from torch.utils.data import DataLoader
 
+from nureasoning.nuvla.checkpoints import CHECKPOINT_HELP, resolve_vla_checkpoint
 from nureasoning.nuvla.models.vlm_backbone import CAMERA_NAMES, VLMBackbone, VLMBackboneConfig
 from nureasoning.nuvla.models.action_expert import (
     FlowMatchingDiTActionExpert,
@@ -901,7 +902,7 @@ def parse_args():
 
     parser.add_argument(
         "--checkpoint_dir", type=str, required=True,
-        help="Path to a saved epoch checkpoint (e.g. nureasoning_vla_workspace/epoch_3)",
+        help=CHECKPOINT_HELP,
     )
     parser.add_argument(
         "--test_data_root", type=str, default=None,
@@ -944,6 +945,7 @@ def parse_args():
 
 def main():
     args = parse_args()
+    args.checkpoint_dir = resolve_vla_checkpoint(args.checkpoint_dir)
 
     if args.output_dir is None:
         workspace = os.path.dirname(os.path.normpath(args.checkpoint_dir))

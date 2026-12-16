@@ -17,6 +17,7 @@ ______________________________________________________________________
 <p align="center">
   <a href="https://nureasoning.github.io/">Website</a> •
   <a href="https://huggingface.co/datasets/nureasoning/nuReasoning">Download</a> •
+  <a href="#pretrained-nuvla-models">Models</a> •
   <a href="#citation">Citation</a><br>
   <a href="#changelog">Changelog</a> •
   <a href="#devkit-structure">Structure</a> •
@@ -110,6 +111,23 @@ python -m nureasoning.visualization.view_reasoning \
 A walkthrough notebook is in [`tutorials/nureasoning_data_visualization.ipynb`](tutorials/nureasoning_data_visualization.ipynb).
 
 ______________________________________________________________________
+
+## Pretrained nuVLA models
+
+Use a Hugging Face model ID in place of a local `final/` directory to run inference without training:
+
+- [**nuVLA-2B**](https://huggingface.co/nureasoning/nuVLA-2B) — trajectory planning and structured spatial, driving, and counterfactual reasoning.
+- [**nuVLA-2B-QA**](https://huggingface.co/nureasoning/nuVLA-2B-QA) — trajectory planning and visual question answering. Use this for the [one-model challenge submission](docs/submission.md#path-a--one-model-nuvla-trained-with-qa).
+
+Both model repositories are private. Sign in with `hf auth login` using an account with model access. Dataset access is separate. After [setup](docs/dataset_setup.md), try one validation clip:
+
+```bash
+python -m nureasoning.planning.benchmark \
+  --data_root ./dataset/data/validation --max_clips 1 \
+  --checkpoint_dir nureasoning/nuVLA-2B
+```
+
+The devkit downloads the LoRA adapter and action expert under `./models/nureasoning/` and loads [Qwen3-VL-2B-Instruct](https://huggingface.co/Qwen/Qwen3-VL-2B-Instruct) separately. See [checkpoint setup](docs/nuvla.md#pretrained-checkpoints) for local and offline use.
 
 ## VLA training and evaluation
 
@@ -235,18 +253,18 @@ python -m nureasoning.submission.challenge \
   --reasoning-provider stub \
   --output challenge_submission.json
 
-# One-model path: nuVLA trained with QA (planning + answers from one checkpoint)
+# One-model path: pretrained nuVLA-2B-QA (planning + answers)
 python -m nureasoning.submission.challenge \
   --data-root ./dataset/data/test \
   --provider nuvla \
-  --checkpoint-dir ./nureasoning_vla_qa_workspace/final \
+  --checkpoint-dir nureasoning/nuVLA-2B-QA \
   --output challenge_submission.json
 
 # Split path: nuVLA planning + a separately trained reasoning model (HTTP API)
 python -m nureasoning.submission.challenge \
   --data-root ./dataset/data/test \
   --provider split \
-  --planning-provider vla --checkpoint-dir ./nureasoning_vla_workspace/final \
+  --planning-provider vla --checkpoint-dir nureasoning/nuVLA-2B \
   --reasoning-provider api --api-model nureasoning-4b-sft \
   --output challenge_submission.json
 ```

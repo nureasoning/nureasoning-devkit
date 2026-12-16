@@ -45,6 +45,7 @@ from typing import Any, Callable, Dict, List, Optional
 import numpy as np
 
 from nureasoning.common.clips import discover_clips
+from nureasoning.nuvla.checkpoints import CHECKPOINT_HELP, resolve_vla_checkpoint
 from nureasoning.nuvla.trajectory_provider import add_planning_prompt_arguments
 from nureasoning.planning.baselines import get_baseline
 from nureasoning.submission.clips import (
@@ -369,8 +370,7 @@ def main() -> None:
     parser.add_argument(
         "--checkpoint-dir",
         default=None,
-        help="nuVLA checkpoint directory (required for --provider nuvla "
-             "and for --planning-provider vla)",
+        help=CHECKPOINT_HELP + " (required for --provider nuvla and --planning-provider vla)",
     )
     parser.add_argument(
         "--vlm-model-path",
@@ -458,6 +458,13 @@ def main() -> None:
             provider_mode = "nuvla"
         else:
             provider_mode = "split"
+
+    if args.checkpoint_dir and (
+        provider_mode == "nuvla"
+        or (not args.skip_planning and args.planning_provider == "vla")
+        or (not args.skip_reasoning and args.reasoning_provider == "vlm")
+    ):
+        args.checkpoint_dir = resolve_vla_checkpoint(args.checkpoint_dir)
 
     nuvla_predictor = None
     planning_provider = None

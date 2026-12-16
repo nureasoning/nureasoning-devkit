@@ -75,6 +75,17 @@ python -m nureasoning.submission.challenge \
 
 This is the reference solution in the devkit: the VLM adapter answers the challenge questions and the flow-matching action expert plans the trajectory, from a **single checkpoint**.
 
+To skip training, use [nuVLA-2B-QA](https://huggingface.co/nureasoning/nuVLA-2B-QA). Run `hf auth login` with an account that has access to the private model, then run:
+
+```bash
+python -m nureasoning.submission.challenge \
+  --data-root ./dataset/data/test --provider nuvla \
+  --checkpoint-dir nureasoning/nuVLA-2B-QA \
+  --output challenge_submission.json
+```
+
+The devkit downloads the [checkpoint and Qwen backbone](nuvla.md#pretrained-checkpoints) on first use. Validate the JSON as shown above. The following three steps are only needed to train and use your own checkpoint.
+
 ### 1. Materialize VQA from the training annotations
 
 ```bash
@@ -116,7 +127,7 @@ python -m nureasoning.submission.challenge \
 
 ## Path B — two models (nuVLA planning + reasoning SFT)
 
-Use this when you already trained a planning nuVLA **and** a separate reasoning VLM (`nureasoning.reasoning.train`). Trajectories come from the nuVLA action expert; answers come from the served reasoning model.
+Use [nuVLA-2B](https://huggingface.co/nureasoning/nuVLA-2B) or your own local `final/` directory for planning. Answers come from a separately served reasoning VLM (`nureasoning.reasoning.train`).
 
 ```bash
 # Terminal 2 — vLLM env, leave running. See docs/installation.md.
@@ -133,7 +144,7 @@ VLLM_USE_FLASHINFER_SAMPLER=0 vllm serve ./reasoning_workspace/merged_qwen3.5-4b
 python -m nureasoning.submission.challenge \
   --data-root ./dataset/data/test \
   --provider split \
-  --planning-provider vla --checkpoint-dir ./nureasoning_vla_workspace/final \
+  --planning-provider vla --checkpoint-dir nureasoning/nuVLA-2B \
   --reasoning-provider api --api-model nureasoning-4b-sft \
   --output challenge_submission.json
 ```
