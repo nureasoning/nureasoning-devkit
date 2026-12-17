@@ -66,6 +66,14 @@ ______________________________________________________________________
 
 ## Changelog
 
+- **Dec 2026**
+  - The nuReasoning Challenge 2026 has concluded. Submit new results to the [nuReasoning Benchmark](https://huggingface.co/spaces/nureasoning/nureasoning-benchmark).
+  - Added support for loading [nuVLA-2B and nuVLA-2B-QA](#pretrained-nuvla-models) directly from Hugging Face for evaluation, planning, visualization, and submission.
+  - Updated the [BibTeX citation](#citation) to match [arXiv v2](https://arxiv.org/abs/2605.31572v2).
+- **Nov 2026**
+  - Added the [DiffusionDrive planning baseline](nureasoning/planning/baselines/diffusion_drive/training_and_inference_instructions.md) with training, inference, and benchmarking instructions.
+- **Oct 2026**
+  - Added vehicle dimensions to `EgoState` and enums for lanes, boundaries, intersections, and traffic lights in the [data schema](nureasoning/common/schema.py).
 - **Sep 2026**
   - v0.1 Devkit: Initial nuReasoning devkit release — dataset download and visualization, nuVLA training/validation, planning benchmark, challenge submission (planning + reasoning), VQA generation, reasoning-only fine-tuning and evaluation, and baseline planner interfaces.
 
