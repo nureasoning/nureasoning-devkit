@@ -1,6 +1,8 @@
-# Challenge submission
+# Benchmark submission
 
-The private test set is scored as a combined **planning + reasoning** challenge. Released clips contain cameras, ego state through the key frame, and questions. You generate a single JSON file locally and upload that file for scoring.
+**The nuReasoning Challenge 2026 has concluded.** Send all new submissions to the [nuReasoning Benchmark](https://huggingface.co/spaces/nureasoning/nureasoning-benchmark) on Hugging Face.
+
+The benchmark scores **planning and reasoning** together on the private test set. Released clips contain cameras, ego state through the key frame, and questions. Use `nureasoning.submission.challenge` to generate and validate a single JSON file locally.
 
 This page is the end-to-end tutorial. Worked cells live in [`tutorials/nureasoning_challenge_submission.ipynb`](../tutorials/nureasoning_challenge_submission.ipynb).
 
@@ -153,7 +155,7 @@ python -m nureasoning.submission.challenge \
 
 ## Scoring
 
-Upload `challenge_submission.json` to the Hugging Face competition ([nureasoning-challenge-2026](https://huggingface.co/spaces/nureasoning/nureasoning-challenge-2026)). The evaluator computes:
+Upload the validated `challenge_submission.json` to the [nuReasoning Benchmark](https://huggingface.co/spaces/nureasoning/nureasoning-benchmark). The evaluator computes:
 
 - **Planning score**: mean target-frame-gated nuReasoning planning score (NPS) over every expected clip. Missing or invalid trajectories score zero.
 - **Reasoning score**: exact multiple-choice accuracy over every expected question. Missing, duplicate, or invalid answers score zero.

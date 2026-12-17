@@ -23,7 +23,7 @@ ______________________________________________________________________
   <a href="#devkit-structure">Structure</a> •
   <a href="docs/installation.md">Setup</a><br>
   <a href="tutorials/nureasoning_data_visualization.ipynb">Tutorial</a> •
-  <a href="https://huggingface.co/spaces/nureasoning/nureasoning-challenge-2026">Competition</a>
+  <a href="https://huggingface.co/spaces/nureasoning/nureasoning-benchmark">Benchmark</a>
 </p>
 
 [![python](https://img.shields.io/badge/python-%20%203.10-blue.svg)]()
@@ -52,13 +52,15 @@ ______________________________________________________________________
 
 ## Challenge
 
-#### IMPORTANT: The private test set is scored as a combined **planning & reasoning** challenge. Submissions are a single JSON file. Validate locally before upload.
+**The nuReasoning Challenge 2026 has concluded.** Submit all new results to the [nuReasoning Benchmark](https://huggingface.co/spaces/nureasoning/nureasoning-benchmark) on Hugging Face.
+
+The benchmark scores **planning and reasoning** together on the private test set. Validate your JSON file locally before uploading it.
 
 - Released inference clips contain cameras, ego state through the key frame, and questions to answer. The official file is **one JSON object with one entry per clip**; each entry holds that clip's planned trajectory **and** its question answers.
 - **Planning Score**: mean nuReasoning planning score (NPS) across all scenarios.
 - **Reasoning Score**: overall multiple-choice accuracy across all questions.
 - **Final Score** = 75% Planning Score + 25% Reasoning Score.
-- Upload to the [nuReasoning Challenge 2026](https://huggingface.co/spaces/nureasoning/nureasoning-challenge-2026). See the [submission tutorial](docs/submission.md) and [`tutorials/nureasoning_challenge_submission.ipynb`](tutorials/nureasoning_challenge_submission.ipynb).
+- See the [submission guide](docs/submission.md) and [example notebook](tutorials/nureasoning_challenge_submission.ipynb).
 
 ______________________________________________________________________
 
@@ -231,9 +233,9 @@ The backbone class is read from the checkpoint config, so Qwen3.5, Qwen3-VL and 
 
 ______________________________________________________________________
 
-## Challenge submission
+## Benchmark submission
 
-The private test set is scored as a combined **planning + reasoning** challenge. Released inference clips contain cameras, ego state through the key frame, and questions to answer. The official file is **one JSON object with one entry per clip**; each entry holds that clip's planned trajectory **and** its question answers. See the [submission tutorial](docs/submission.md) and [`tutorials/nureasoning_challenge_submission.ipynb`](tutorials/nureasoning_challenge_submission.ipynb).
+Released inference clips contain cameras, ego state through the key frame, and questions to answer. The official file is **one JSON object with one entry per clip**; each entry holds that clip's planned trajectory **and** its question answers. See the [submission tutorial](docs/submission.md) and [`tutorials/nureasoning_challenge_submission.ipynb`](tutorials/nureasoning_challenge_submission.ipynb).
 
 ```
 dataset/data/test/
@@ -269,7 +271,9 @@ python -m nureasoning.submission.challenge \
   --output challenge_submission.json
 ```
 
-`--api-model` is the `--served-model-name` of the running server (`nureasoning-4b-sft` in the vLLM command above). Hosted Hugging Face evaluation reads this submission file. Validate the file before upload with `python -m nureasoning.submission.challenge --validate-only challenge_submission.json`.
+`--api-model` is the `--served-model-name` of the running server (`nureasoning-4b-sft` in the vLLM command above).
+
+Validate the file with `python -m nureasoning.submission.challenge --validate-only challenge_submission.json`, then upload it to the [nuReasoning Benchmark](https://huggingface.co/spaces/nureasoning/nureasoning-benchmark).
 
 ______________________________________________________________________
 
@@ -333,12 +337,14 @@ ______________________________________________________________________
 Please use the following citation when referencing nuReasoning:
 
 ```bibtex
-@article{huang2026nureasoning,
-  title   = {nuReasoning: A Reasoning-Centric Dataset and Benchmark for Long-Tail Autonomous Driving},
-  author  = {Huang, Zhiyu and Liu, Johnson and Song, Rui and Zhou, Zewei and Yang, Ruining and Zhang, Yun and Cai, Tianhui and Zhang, Hanyin and Gao, Mingxuan and Xu, Valeria and Chen, Jiali and Shen, Yishan and Guo, Yiluan and Qi, Tony Xuewei and Ma, Jiaqi},
-  journal = {arXiv preprint arXiv:2605.31572},
-  year    = {2026},
-  url     = {https://arxiv.org/abs/2605.31572}
+@misc{huang2026nureasoningreasoningcentricdatasetbenchmark,
+  title         = {nuReasoning: A Reasoning-Centric Dataset and Benchmark for Long-Tail Autonomous Driving},
+  author        = {Zhiyu Huang and Johnson Liu and Rui Song and Xuewei Qi and Yiluan Guo and Zewei Zhou and Hanyin Zhang and Mingxuan Gao and Valeria Xu and Jiali Chen and Yun Zhang and Tianhui Cai and Ruining Yang and Yishan Shen and Jiaqi Ma},
+  year          = {2026},
+  eprint        = {2605.31572},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.CV},
+  url           = {https://arxiv.org/abs/2605.31572},
 }
 ```
 
